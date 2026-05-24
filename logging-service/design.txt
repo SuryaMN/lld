@@ -1,0 +1,91 @@
+// ═══════════════════════════════════════════════════════════════════════════
+// REQUIREMENTS
+// ═══════════════════════════════════════════════════════════════════════════
+
+Five log severity levels: DEBUG, INFO, WARN, ERROR, and FATAL — in increasing order of severity.
+Log should capture
+    a) severity level
+    b) Timestamp ms precision
+    c) Thread name
+    d) Class name
+    e) Log text
+The logger should be able to write output to console, file etc and should be extensible.
+Single logger should be able to write logs to multiple destination
+Logging level should be configured per destination
+Logging should be atomic
+Failure on one destination should not prevent delivery to others. Failure is swallowed silently
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ENTITIES & RELATIONSHIPS
+// ═══════════════════════════════════════════════════════════════════════════
+
+LoggerFactory
+Logger
+Destination - Interface
+LogRecord
+ConsoleDestination implements Destination
+FileDestination implements Destination
+DebugLevel - Enum
+Formatter
+
+LoggerFactory creates Logger instance per class.
+LoggerFactory contains list of Destination
+Logger gets list of destinations from LoggerFactory
+Destination is an Interface
+ConsoleDestination, FileDestination .. are the concreate implementations Destination
+Each destination has a DebugLevel
+LogRecord will be constructed inside the .info, .debug .... methods and will be used to write to multiple destinations
+Formatter will be used in destination to format LogRecord before writing to the respective destination.
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CLASS DESIGN
+// ═══════════════════════════════════════════════════════════════════════════
+
+class LoggerFactory:
+    - destinations: List<Destination>
+    + getLogger(Class<?> clazz) -> Logger
+    + addDestination(Destination destination) -> void
+
+class Logger:
+    - destinations: List<Destination>
+    + getLogger() -> Logger
+    + writeLog(LogRecord logRecord) -> void
+    + info(String log) -> void
+    + debug(String log) -> void
+    + ...
+
+interface Destination:
+    + getDebugLevel() -> DebugLevel
+    + writeLog(LogRecord logRecord) -> void
+
+class LogRecord:
+    - debugLevel: DebugLevel
+    - timestamp: Timestamp
+    - className: String
+    - threadName: String
+    - log: String
+
+class ConsoleDestination implements Destinations:
+    - debugLevel: DebugLevel
+    - formatter: Formatter
+
+enum DebugLevel:
+    - DEBUG
+    - INFO
+    - ...
+
+interface Formatter:
+    + format(LogRecord logRecord) -> String
+
+class PlainTextFormatter implements Formatter:
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// Extensibility
+// ═══════════════════════════════════════════════════════════════════════════
+
+To implement asynchronous/non-blocking logging, implemented an AsyncDestination following Decorator pattern.
+Any Destination can be wrapped with AsyncDestination which uses a blocking queue to not block the writing thread
+and process logs asynchronously using a worker thread in the background.
