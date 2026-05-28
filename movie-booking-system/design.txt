@@ -93,3 +93,11 @@ class Seat:
 class Movie:
 - id: String
 - title: String
+
+═══════════════════════════════════════════════════════════════════════════
+Extensibility
+═══════════════════════════════════════════════════════════════════════════
+
+Implemented fine-grained locking of seats.
+Seats will be locked for 10 minutes once the lock is acquired by a thread.
+Locks will be released post booking confirmation

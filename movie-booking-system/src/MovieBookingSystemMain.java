@@ -19,30 +19,26 @@ public class MovieBookingSystemMain {
         BookingService service = new BookingService();
         List<String> seatIds = new ArrayList<>();
         seatIds.add("A10");
+        seatIds.add("A1");
 
 
 
-        Thread t1 = new Thread(() -> {
+        Thread t0 = new Thread(() -> {
            Ticket ticket = service.bookShow(show, seatIds);
-            try {
-                Thread.sleep(5000);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
             if(ticket != null) {
                service.cancelBooking(ticket.getConfirmationId());
            }
         });
 
-        Thread t2 = new Thread(() -> {
+        Thread t1 = new Thread(() -> {
             Ticket ticket = service.bookShow(show, seatIds);
             if(ticket != null) {
                 service.cancelBooking(ticket.getConfirmationId());
             }
         });
 
+        t0.start();
         t1.start();
-        t2.start();
 
     }
 }

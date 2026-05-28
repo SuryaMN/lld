@@ -14,15 +14,10 @@ public class BookingService {
         this.theatres = new ArrayList<>();
     }
 
-//+ getShowsByMovie(String substring) -> List<Show>
-//+ getShowsInATheatre(String theatreName) -> List<Show>
-//+ getSeats(Show show) -> List<Seat>
-//+ cancelBooking(String confirmationId) -> boolean
-
     public void addTheatre(Theatre theatre) {
         this.theatres.add(theatre);
     }
-    public synchronized Ticket bookShow(Show show, List<String> seatIds) {
+    public Ticket bookShow(Show show, List<String> seatIds) {
         if(seatIds == null || seatIds.isEmpty()) {
             throw new RuntimeException("Seats not selected");
         }
@@ -32,6 +27,10 @@ public class BookingService {
 
         Ticket ticket = null;
         try {
+            System.out.println("[ " + Thread.currentThread().getName() + " ] " + "Trying to book show");
+            if(!show.acquireSeatLock(seatIds)) {
+                return ticket;
+            }
             System.out.println("[ " + Thread.currentThread().getName() + " ] " + "Booking in progress for seat ids - " + seatIds);
 
             List<Seat> seats = seatIds.stream().map(seatId -> show.getScreen().getSeat(seatId)).toList();
@@ -47,11 +46,12 @@ public class BookingService {
             }
             ticket = new Ticket(show, seatIds);
 
-            Thread.sleep(5000); //Simulate payment delay
+            Thread.sleep(10000); //Simulate payment delay
 
             System.out.println("[ " + Thread.currentThread().getName() + " ] " + "Generated ticket with confirmation id - " + ticket.getConfirmationId());
             this.ticketRegistry.put(ticket.getConfirmationId(), ticket);
             System.out.println("[ " + Thread.currentThread().getName() + " ] " + "Booking done. Here is your ticket - " + ticket);
+            show.confirmBooking(seatIds);
             return ticket;
         } catch(Exception e) {
             System.out.println("[ " + Thread.currentThread().getName() + " ] " + "Unable to reserve seats. Error - " + e);
@@ -59,7 +59,7 @@ public class BookingService {
         return ticket;
     }
 
-    public synchronized void cancelBooking(String confirmationId) {
+    public void cancelBooking(String confirmationId) {
 
         if(confirmationId == null || confirmationId.isBlank() || !this.ticketRegistry.containsKey(confirmationId)) {
             System.out.println("[ " + Thread.currentThread().getName() + " ] " + "Not a valid confirmation id");
@@ -80,4 +80,5 @@ public class BookingService {
 //
 //    }
 
+//    List<Show> getShowsByMovie(String substring)
 }
