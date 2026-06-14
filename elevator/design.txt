@@ -1,0 +1,75 @@
+═══════════════════════════════════════════════════════════════════════════
+REQUIREMENTS
+═══════════════════════════════════════════════════════════════════════════
+
+The elevator system has n elevators and serves m floors
+Users can press UP or DOWN buttons on any floor (hall calls) to request an elevator, and once inside the elevator, they can select specific destination floors from a panel.
+System should intelligently serve requests
+System can have any strategy for requests scheduling
+Each elevator runs in a separate thread
+
+Out of scope:
+Weight load
+Undo request
+
+═══════════════════════════════════════════════════════════════════════════
+ENTITIES & RELATIONSHIPS
+═══════════════════════════════════════════════════════════════════════════
+
+ElevatorController
+Elevator
+Direction - enum
+Request
+RequestSource - enum
+ElevatorState
+ElevatorSelectionStrategy
+
+ElevatorController contains list of elevators and an ElevatorSelectionStrategy to schedule requests
+Elevator has set of Requests to serve, ElevatorState to represent the state it is currently in.
+Request has a Direction, RequestSource, optional floor int (to represent the floor for internal requests)
+
+═══════════════════════════════════════════════════════════════════════════
+Class Design
+═══════════════════════════════════════════════════════════════════════════
+
+class ElevatorController:
+    - elevators: Set<Elevator>
+    - selectionStrategy: ElevatorSelectionStrategy
+    - executorService: ExecutorService
+    + requestElevator(int floor, Direction direction) -> void
+    + selectFloor(int floor, String elevatorId) -> void
+
+class Elevator: (Runnable)
+    - id: String
+    - currentFloor: int
+    - state: ElevatorState
+    - upRequests: Set<Integer>
+    - downRequests: Set<integer>
+    + addRequest(Request request) -> void
+
+class Request:
+    - requestSource: RequestSource
+    - floor: int
+    - direction: Direction
+
+interface ElevatorState: (MovingUpState, MovingDownState, IdleState)
+    + handleRequest(Elevator elevator, Request request) -> void
+    + move(Elevator elevator, Direction direction) -> void
+    + getDirection() -> Direction
+
+interface ElevatorSelectionStrategy:
+    + getElevator(Set<Elevator> elevators, Request request) -> Elevator
+
+enum Direction:
+    - UP
+    - DOWN
+    - IDLE
+
+enum RequestSource:
+    - EXTERNAL
+    - INTERNAL
+
+
+═══════════════════════════════════════════════════════════════════════════
+Extensibility
+═══════════════════════════════════════════════════════════════════════════
