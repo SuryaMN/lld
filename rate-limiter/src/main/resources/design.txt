@@ -1,0 +1,61 @@
+═══════════════════════════════════════════════════════════════════════════
+REQUIREMENTS
+═══════════════════════════════════════════════════════════════════════════
+1. Configuration is provided at start up
+2. System receives requests with client id and endpoint name
+3. In the configuration, each endpoint has a mapping for -
+    a) Algorithm
+    b) Algorithm specific parameters
+4. System decides to rate limit a request based on the algo
+5. System should return a structured response like
+        {
+            allowed: false,
+            reason: "Too many requests per second",
+            retryAfter: "10 seconds"
+        }
+6. If an endpoint has no config, use a default limit.
+
+Out of scope:
+Implementation of actual API framework
+
+═══════════════════════════════════════════════════════════════════════════
+ENTITIES & RELATIONSHIPS
+═══════════════════════════════════════════════════════════════════════════
+RateLimiterController
+RateLimiter - interface
+RateLimiterFactory
+RateLimitResult
+TokenBucketLimiter
+SlidingWindowLogLimiter
+
+═══════════════════════════════════════════════════════════════════════════
+Class Design
+═══════════════════════════════════════════════════════════════════════════
+
+class RateLimiterController:
+    - endpointLimitersMap: Map<String, RateLimiterStrategy>
+    + processRequest(String endpoint, String clientId) -> RateLimitResult
+
+interface RateLimiter:
+    + processRequest(String endpoint, String clientId) -> RateLimitResult
+
+class RateLimiterFactory:
+    + createLimiter(Map<String, Object> config) -> RateLimiter
+
+class RateLimitResult:
+    - allowed: boolean
+    - retryAfterMs: Long
+
+class TokenBucketLimiter:
+    - capacity: int
+    - refillRatePerSecond: int
+    - tokensPerClientId: Map<String, Integer>
+    + processRequest(String endpoint, String clientId) -> RateLimitResult
+
+    class TokenBucket:
+        - tokens: int
+        - lastRefillTime: long
+
+═══════════════════════════════════════════════════════════════════════════
+Extensibility
+═══════════════════════════════════════════════════════════════════════════

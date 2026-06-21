@@ -1,0 +1,9 @@
+{
+  "endpoint" : "/demo",
+  "limiter" : "TokenBucketLimiter",
+  "params" : {
+    "capacity": 10,
+    "refillRatePerSecond": 1
+  }
+}
+
