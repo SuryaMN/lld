@@ -1,0 +1,64 @@
+// ═══════════════════════════════════════════════════════════════════════════
+// REQUIREMENTS
+// ═══════════════════════════════════════════════════════════════════════════
+
+1. The system tracks inventory of products across multiple warehouses
+2. System should support adding/removing stock for a product
+3. A product can be stored in different warehouses
+4. System should allow transfer of stock between warehouses
+5. Each product at each warehouse can have its own alert threshold
+6. If the current stock is 0 and a removal is attempted, the system should refuse that operation.
+7. Any operation where product ids are incorrect or warehouse ids are incorrect, should be rejected.
+8. System should handle concurrent operations.
+
+Out of scope:
+1. UI rendering
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ENTITIES & RELATIONSHIPS
+// ═══════════════════════════════════════════════════════════════════════════
+
+InventoryManager
+Warehouse
+AlertConfig
+AlertListener
+ProductLockRegistry
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CLASS DESIGN
+// ═══════════════════════════════════════════════════════════════════════════
+
+class InventoryManager:
+    - warehouses: Map<String, Warehouse>
+
+    + addStock(String productId, String warehouseId, int quantity) -> boolean
+    + removeStock(String productId, String warehouseId, int quantity) -> boolean
+    + getProductAvailability(String productId) -> Map<String, Integer>
+    + transferStock(String productId, String warehouseIdFrom, String warehouseIdTo,  int quantity) -> boolean
+    + addAlertConfig(String productId, String warehouseId, int threshold, AlertListener listener) -> void
+
+class Warehouse:
+    - id: String
+    - inventory: Map<String, Integer>
+    - alertConfigMap: Map<String, List<AlertConfig>>
+
+    + addStock(String productId, int quantity) -> boolean
+    + removeStock(String productId, int quantity) -> boolean
+    + getQuantity(String productId) -> int
+    + addAlertConfig(String productId) -> void
+    + fireAlerts(String warehouseId, String productId, int currentStock) -> void
+
+class AlertConfig:
+    - stock: int
+    - listener: AlertListener
+
+    + fireAlert(String warehouseId, String productId, int currentStock) -> void
+
+interface AlertListener:
+    + onLowStock(String warehouseId, String productId, int currentStock) -> void
+
+class ProductLockRegistry:
+    - productLocks: ConcurrentHashMap<String, ReentrantLock>
+    + getLock(String warehouseId, String productId) -> ReentrantLock
