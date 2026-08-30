@@ -1,0 +1,66 @@
+// ═══════════════════════════════════════════════════════════════════════════
+// REQUIREMENTS
+// ═══════════════════════════════════════════════════════════════════════════
+
+1. Cache has a fixed size - set during initialization
+2. Cache should support 2 operations - put(key, value) and get(key)
+3. put(key, value) -> Insert the key - value pair into the cache - If capacity is full - Evict the least recently used pair
+4. get(key) -> Return the value if exits, else null
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ENTITIES & RELATIONSHIPS
+// ═══════════════════════════════════════════════════════════════════════════
+
+DoublyLinkedList
+Node
+LRUCache
+
+LRUCache has a HashMap<K, Node<K,V>>
+DoublyLinkedList has sentinel nodes: lruNode (dummy head) and mruNode (dummy tail)
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CLASS DESIGN
+// ═══════════════════════════════════════════════════════════════════════════
+
+class LRUCache<K,V>:
+    - map: HashMap<K, Node<K,V>>
+    - capacity: int
+    - dll: DoublyLinkedList
+
+    + put(K key, V value) -> void (synchronized)
+    + get(K key) -> V (synchronized)
+    + print() -> void
+
+class Node<K,V>:
+    - key: K
+    - value: V
+    - prev: Node<K,V> (public)
+    - next: Node<K,V> (public)
+
+    + Node() (default constructor for sentinel nodes)
+    + Node(K key, V value)
+    + getKey() -> K
+    + getValue() -> V
+    + getPrev() -> Node<K,V>
+    + getNext() -> Node<K,V>
+    + setKey(K key) -> void
+    + setValue(V value) -> void
+
+class DoublyLinkedList<K,V>:
+    - lruNode: Node<K,V> (sentinel dummy head)
+    - mruNode: Node<K,V> (sentinel dummy tail)
+
+    + DoublyLinkedList() (initializes sentinel nodes)
+    + insertNode(Node<K,V> node) -> void
+    + removeNode(Node<K,V> node) -> void
+    + evict() -> Node<K,V> (removes and returns LRU node)
+    + getLruNode() -> Node<K,V>
+    + getMruNode() -> Node<K,V>
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// Concurrency
+// ═══════════════════════════════════════════════════════════════════════════
+
+1. Shared resources - Hashmap and DoublyLinkedList
+2. put and get methods mutate the shared resources - So synchronized
