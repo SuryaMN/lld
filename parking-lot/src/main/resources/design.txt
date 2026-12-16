@@ -1,0 +1,80 @@
+// ═══════════════════════════════════════════════════════════════════════════
+// REQUIREMENTS
+// ═══════════════════════════════════════════════════════════════════════════
+
+1. Vehicle enters, occupies a spot in the parking lot and on exit it's charged based on the duration.
+2. During entry, a ticket is issued with the entry time and spot details. This is validated on exit
+    and appropriate charge is calculated.
+3. Parking lot should handle multiple vehicle types - Motorcycle, Car, and Large Vehicle.
+4. It has fixed set of spots, designated to each vehicle type
+5. Fee is calculated hourly - Same for all vehicles
+6. 2 vehicles entering at the same time should not end up getting the same spot => Handle concurrency
+7. If the parking spot is full, entry is denied.
+
+
+Out of Scope -
+1. Multiple floors
+2. Payment processing
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ENTITIES & RELATIONSHIPS
+// ═══════════════════════════════════════════════════════════════════════════
+
+1. ParkingLotController
+2. Vehicle
+3. VehicleType
+4. Ticket
+5. SpotMap
+6. Spot
+7. FeeCalculationStrategy
+
+- ParkingLotController has a SpotMap
+- ParkingLotController has a FeeCalculationStrategy
+- SpotMap contains Spots
+- Spot has a reference to vehicleID
+- Vehicle is categorized based on a VehicleType
+- ParkingLotController stores tickets
+- Ticket references a spot id
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CLASS DESIGN
+// ═══════════════════════════════════════════════════════════════════════════
+
+class ParkingLotController:
+    - spotMap: SpotMap
+    - ticketMap: Map<Ticket>
+    - feeCalculationStrategy: FeeCalculationStrategy
+
+    + entry(Vehicle) -> Ticket
+    + validateTicket(Ticket) -> boolean
+    + calculateFee(Ticket) -> Double
+
+class Vehicle:
+    - id
+    - type: VehicleType
+
+enum VehicleType:
+    - Car
+    - Motorcycle
+    - Heavy Vehicle
+
+class Ticket:
+    - id
+    - vehicleId
+    - spotId
+    - entryTime
+
+class SpotMap:
+    - spots: Map<VehicleType, Map<Spot, Occupied>>
+
+class Spot:
+    - id
+    - vehicleType: VehicleType
+
+interface FeeCalculationStrategy:
+    + calculateFee(Ticket) -> Double
+
+class FixedFeeCalculationStrategy:
+    - feePerHour: int
